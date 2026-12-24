@@ -15,9 +15,16 @@ public class Main {
         userService.createUsersTable();
 
         userService.saveUser("Ivan", "Ivanov", (byte) 25);
+        System.out.println("User с именем — Ivan добавлен в базу данных");
+
         userService.saveUser("Petr", "Petrov", (byte) 30);
+        System.out.println("User с именем — Petr добавлен в базу данных");
+
         userService.saveUser("Anna", "Smirnova", (byte) 22);
+        System.out.println("User с именем — Anna добавлен в базу данных");
+
         userService.saveUser("Maria", "Sidorova", (byte) 27);
+        System.out.println("User с именем — Maria добавлен в базу данных");
 
         List<User> users = userService.getAllUsers();
 

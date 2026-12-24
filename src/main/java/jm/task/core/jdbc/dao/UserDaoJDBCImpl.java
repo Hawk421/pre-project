@@ -53,14 +53,26 @@ public class UserDaoJDBCImpl implements UserDao {
     public void saveUser(String name, String lastName, byte age) {
         String sql = "INSERT INTO users (name, lastName, age) VALUES (?, ?, ?)";
 
-        try (Connection connection = Util.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
+        try (Connection connection = Util.getConnection()) {
 
-            statement.setString(1, name);
-            statement.setString(2, lastName);
-            statement.setByte(3, age);
+            connection.setAutoCommit(false);
 
-            statement.executeUpdate();
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+
+                statement.setString(1, name);
+                statement.setString(2, lastName);
+                statement.setByte(3, age);
+
+                statement.executeUpdate();
+
+                connection.commit();
+
+            } catch (SQLException e) {
+
+                connection.rollback();
+
+                throw e;
+            }
 
         } catch (SQLException e) {
             throw new RuntimeException("Error saving user", e);
@@ -71,11 +83,21 @@ public class UserDaoJDBCImpl implements UserDao {
     public void removeUserById(long id) {
         String sql = "DELETE FROM users WHERE id = ?";
 
-        try (Connection connection = Util.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
+        try (Connection connection = Util.getConnection()) {
 
-            statement.setLong(1, id);
-            statement.executeUpdate();
+            connection.setAutoCommit(false);
+
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+
+                statement.setLong(1, id);
+                statement.executeUpdate();
+
+                connection.commit();
+
+            } catch (SQLException e) {
+                connection.rollback();
+                throw e;
+            }
 
         } catch (SQLException e) {
             throw new RuntimeException("Error removing user", e);
@@ -113,10 +135,20 @@ public class UserDaoJDBCImpl implements UserDao {
     public void cleanUsersTable() {
         String sql = "DELETE FROM users";
 
-        try (Connection connection = Util.getConnection();
-             Statement statement = connection.createStatement()) {
+        try (Connection connection = Util.getConnection()) {
 
-            statement.executeUpdate(sql);
+            connection.setAutoCommit(false);
+
+            try (Statement statement = connection.createStatement()) {
+
+                statement.executeUpdate(sql);
+
+                connection.commit();
+
+            } catch (SQLException e) {
+                connection.rollback();
+                throw e;
+            }
 
         } catch (SQLException e) {
             throw new RuntimeException("Error cleaning users table", e);
